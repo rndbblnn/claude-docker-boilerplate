@@ -1,0 +1,28 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+        TZ: ${TZ:-UTC}
+    container_name: ${CONTAINER_NAME:-app}
+    stdin_open: true
+    tty: true
+    init: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - claude-config:/home/node/.claude
+      - claude-history:/commandhistory
+      - ./workspace:/workspace
+    ports:
+      - "${HOST_PORT:-5175}:5173"
+    environment:
+      - CLAUDE_CONFIG_DIR=/home/node/.claude
+      - NODE_OPTIONS=--max-old-space-size=4096
+      - DEVCONTAINER=true
+
+volumes:
+  claude-config:
+  claude-history:
